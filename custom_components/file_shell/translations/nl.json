@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Instellingen van File Shell",
+        "description": "Laat de basismap leeg om de configuratiemap van Home Assistant te gebruiken. Vul / in om toegang te geven tot het volledige bestandssysteem dat voor Home Assistant zichtbaar is.",
+        "data": {
+          "base_dir": "Basismap"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen van File Shell",
+        "description": "Laat de basismap leeg om de configuratiemap van Home Assistant te gebruiken. Vul / in om toegang te geven tot het volledige bestandssysteem dat voor Home Assistant zichtbaar is.",
+        "data": {
+          "base_dir": "Basismap"
+        }
+      }
+    }
+  }
+}

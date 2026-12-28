@@ -183,7 +183,7 @@ let lastpopclose = _=>{};
 function popup(html='', head='Message', options={}){
 	options = Object.assign({
 		buttons: [{
-			text: "Close",
+			text: "Sluiten",
 			key: "Enter",
 			def: 1
 		}
@@ -342,7 +342,7 @@ const getToken = () => {
 					return app.auth.access_token;
 				});
 			}).catch((err) => {
-				console.error("Refresh failed:", err);
+				console.error("Vernieuwen mislukt:", err);
 				app.auth = null;
 				return '';
 			});
@@ -461,12 +461,12 @@ async function validate(){
 			r = escapeHtml(r.error)+'<p>line '+ r.line+', column '+r.column+'</p>';
 		}
 	}else{
-		r = 'Unsupported file: '+ext;
+		r = 'Niet-ondersteund bestand: '+ext;
 	}
 	if (r) {
-		toast('Error: '+r, { theme: 'red', timeout: 0, close: 1, html: 1 });
+		toast('Fout: '+r, { theme: 'red', timeout: 0, close: 1, html: 1 });
 	}else{
-		toast("No Errors");
+		toast("Geen fouten");
 	}
 }
 
@@ -518,14 +518,14 @@ async function apiMsg(res){
 		d = await res.json();
 	} catch (e) {
 		const m = `HTTP ${res.status}: ${res.statusText}`;
-		toast(`Error: ${m}`, {theme: 'red'});
+		toast(`Fout: ${m}`, {theme: 'red'});
 		throw new Error(m);
 	}
 	
 	if (res.ok && d.ok) {return d;}
 	
 	const m = d.error || d.message || `HTTP ${res.status}`;
-	toast(`Error: ${m}`, {theme:'red'});
+	toast(`Fout: ${m}`, {theme:'red'});
 	throw new Error(m);		
 }
 
@@ -576,12 +576,12 @@ function buildTabs() {
 	sidebar(app.sidebar);
 	let d = app.curDir.split('/').pop();
 	[
-		['favs', 'Favorites', 'ico-star'],
+		['favs', 'Favorieten', 'ico-star'],
 		['files', d, 'ico-folder'],
 		['uploads', 'Uploads', 'ico-upload'],
 	].forEach(([id, text, icon]) => {
 		if (!app[id]) { return; }
-		t.appendChild(_ce('div', {title: text?text:'Home', class: 'tab t'+id+ (tabs.open === id ? ' active' : '')},{onclick: () => switchToTab(id)},[
+		t.appendChild(_ce('div', {title: text?text:'Startpagina', class: 'tab t'+id+ (tabs.open === id ? ' active' : '')},{onclick: () => switchToTab(id)},[
 			_ce('i',{class: icon}),
 			_ce('span',{class: text?'':'ico-home'},{textContent: text}),
 			(['favs','files'].includes(id))? null : _ce('span', { class: 'ico-x' }, { onclick: (e) => {
@@ -688,9 +688,9 @@ async function closeTab(id, force=0) {
 	}	
 	const t = tabs.x[id];
 	if (!force && t.org !== t.mod && t){
-		popup(_ce('p',0,{textContent:'Close without saving?'}), id.split('/').pop() + ' Changed', {buttons: [
-			{text: "No",key: "Escape"},
-			{text: 'Yes',key: "Enter",def: 1,click: () => {closeTab(id,1);return true;}}
+		popup(_ce('p',0,{textContent:'Sluiten zonder op te slaan?'}), id.split('/').pop() + ' gewijzigd', {buttons: [
+			{text: "Nee",key: "Escape"},
+			{text: 'Ja',key: "Enter",def: 1,click: () => {closeTab(id,1);return true;}}
 		]});
 		switchToTab(id);
 		return;
@@ -752,14 +752,14 @@ async function openTextFile(e) {
 	if(draft && draft !== text){
 		tabs.x[path].draft = draft;
 		btndraft.classList.remove('hide');
-		toast("Click to restore Auto saved content of this file",{theme:'red',click: ()=>{_id('draftButton').click();return true;}});
+		toast("Klik om de automatisch opgeslagen inhoud van dit bestand te herstellen",{theme:'red',click: ()=>{_id('draftButton').click();return true;}});
 	}else{
 		btndraft.classList.add('hide');
 	}
 	
 
 	const fileExt = getExt(path);
-	const goToLine=v=>{let l=+prompt("Go to Line:");return l>0&&l<=v.state.doc.lines?(v.dispatch({selection:{anchor:v.state.doc.line(l).from},userEvent:"select"}),1):0};
+	const goToLine=v=>{let l=+prompt("Ga naar regel:");return l>0&&l<=v.state.doc.lines?(v.dispatch({selection:{anchor:v.state.doc.line(l).from},userEvent:"select"}),1):0};
 
 	tabs.x[path].cm = CM.EditorState.create({
 		doc: text,
@@ -826,7 +826,7 @@ async function saveTextFile() {
 	t.org = t.mod = c;
 	Draft(p, null);
 	
-	toast("Saved " + displayPath(p));
+	toast("Opgeslagen: " + displayPath(p));
 }
 
 
@@ -971,9 +971,9 @@ function buildList() {
 					}
 					buildList();
 				} }) : null ),
-				_ce("th", 0, { innerHTML: "Name" + adtx("name"), onclick: () => clsort("name") }),
-				_ce("th", {class:'right'}, { innerHTML: "Size" + adtx("size"), onclick: () => clsort("size") }),
-				_ce("th", 0, { innerHTML: "Date" + adtx("date"), onclick: () => clsort("date") })
+				_ce("th", 0, { innerHTML: "Naam" + adtx("name"), onclick: () => clsort("name") }),
+				_ce("th", {class:'right'}, { innerHTML: "Grootte" + adtx("size"), onclick: () => clsort("size") }),
+				_ce("th", 0, { innerHTML: "Datum" + adtx("date"), onclick: () => clsort("date") })
 			])
 		]),
 		tbody
@@ -1051,19 +1051,19 @@ async function buildTreeNode(path, parentEl) {
 
 async function createNewFile(entry) {
 	const path = entry?.path || app.curDir;
-	const input = _ce("input", {type: "text", class: "name-input", placeholder: "New file name"});
+	const input = _ce("input", {type: "text", class: "name-input", placeholder: "Naam van nieuw bestand"});
 	
 	const create = async (html, pp) => {
 		const name = input.value.trim();
 		
 		if (!name) {
-			_qs('cite', html).textContent = "Missing file name";
+			_qs('cite', html).textContent = "Bestandsnaam ontbreekt";
 			input.focus();
 			return false;
 		}
 		
 		if (!name.match(/^[^\\/:*?"<>|]+$/)) {
-			_qs('cite', html).textContent = "Invalid file name";
+			_qs('cite', html).textContent = "Ongeldige bestandsnaam";
 			input.focus();
 			return false;
 		}
@@ -1075,17 +1075,17 @@ async function createNewFile(entry) {
 				existing: false
 			});
 			await loadDir(app.curDir);
-			toast("Created " + name);
+			toast("Aangemaakt: " + name);
 			return true;
 		} catch (err) {
-			toast(`Failed: ${err.message}`);
+			toast(`Mislukt: ${err.message}`);
 			return true;
 		}
 	};
 	
-	popup(_ce("div", 0, 0, [_ce("label", 0, { textContent: "File name:" }), input]), "New File", {buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Create", key: "Enter", def: 1, click: create}
+	popup(_ce("div", 0, 0, [_ce("label", 0, { textContent: "Bestandsnaam:" }), input]), "Nieuw bestand", {buttons: [
+		{text: "Annuleren", key: "Escape"},
+		{text: "Maken", key: "Enter", def: 1, click: create}
 	]});
 	
 	input.focus();
@@ -1103,7 +1103,7 @@ function downloadFile(path) {
 	document.body.appendChild(l);
 	l.click();
 	l.remove();
-	toast("Download started: " + displayPath(t));
+	toast("Download gestart: " + displayPath(t));
 }
 
 
@@ -1119,18 +1119,18 @@ async function createFolder(e) {
 		try {
 			await apiPost("mkdir", {path: path, name: name});
 			await loadDir(app.curDir);
-			toast("Created folder " + name);
+			toast("Map aangemaakt: " + name);
 			return true;
 		} catch (err) {
-			_qs('cite', html).textContent = `Failed: ${err.message}`;
+			_qs('cite', html).textContent = `Mislukt: ${err.message}`;
 			input.focus();
 			return false;
 		}
 	};
 	
-	popup(_ce('p',0,{innerHTML: "New folder name:<br>"},[input, _ce('p',0,{textContent: '@ '+path})]), "Create Folder", {buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Create", key: "Enter", def: 1, click: create}
+	popup(_ce('p',0,{innerHTML: "Naam van nieuwe map:<br>"},[input, _ce('p',0,{textContent: '@ '+path})]), "Map maken", {buttons: [
+		{text: "Annuleren", key: "Escape"},
+		{text: "Maken", key: "Enter", def: 1, click: create}
 	]});
 	input.focus();
 	input.select();
@@ -1148,18 +1148,18 @@ async function renameEntry(e) {
 		try {
 			await apiPost("rename", {path: e.path, new_name: newName});
 			await loadDir(app.curDir);
-			toast("Renamed to " + newName);
+			toast("Naam gewijzigd in " + newName);
 			return true;
 		} catch (err) {
 			console.log(err);
-			_qs('cite', html).textContent = `Failed: ${err.message}`;
+			_qs('cite', html).textContent = `Mislukt: ${err.message}`;
 			input.focus();
 			return false;
 		}
 	};
-	popup(_ce('p',0,0,input), "Rename "+e.name, {buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Rename", key: "Enter", def: 1, click: rename}
+	popup(_ce('p',0,0,input), "Naam wijzigen: "+e.name, {buttons: [
+		{text: "Annuleren", key: "Escape"},
+		{text: "Naam wijzigen", key: "Enter", def: 1, click: rename}
 	]});
 	input.focus();
 	input.select();
@@ -1180,19 +1180,19 @@ async function deleteEntry(entry) {
 	}
 	
 	popup(_ce("div", 0, 0, [
-		_ce("p", 0, { textContent: "Delete " + i + "?" }),
-		_ce("p", { class: "danger" }, { textContent: "This cannot be undone." })
-	]), "Confirm Delete", {
+		_ce("p", 0, { textContent: "Verwijderen: " + i + "?" }),
+		_ce("p", { class: "danger" }, { textContent: "Dit kan niet ongedaan worden gemaakt." })
+	]), "Verwijderen bevestigen", {
 	bgclose: 1,
 	buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Delete", key: "Enter", def: 1, click: async (html) => {
+		{text: "Annuleren", key: "Escape"},
+		{text: "Verwijderen", key: "Enter", def: 1, click: async (html) => {
 			try {
 				const data = await apiPost("delete", { paths: p });
 				await loadDir(app.curDir);
-				toast("Deleted " + data.deleted);
+				toast("Verwijderd: " + data.deleted);
 			} catch (err) {
-				toast(`Failed: ${err.message}`,{theme: 'red'});
+				toast(`Mislukt: ${err.message}`,{theme: 'red'});
 			}
 			return true;
 		}}
@@ -1210,7 +1210,7 @@ async function createLink(entry, blank) {
 		const name = input.value.trim();
 		
 		if (!name || name.includes('/') || name === '' || name === '.' || name === '..') {
-			_qs('cite', html).textContent = "Invalid link name";
+			_qs('cite', html).textContent = "Ongeldige naam voor koppeling";
 			input.focus();
 			return false;
 		}
@@ -1218,7 +1218,7 @@ async function createLink(entry, blank) {
 		const target = path.value.trim();
 		
 		if (!target) {
-			_qs('cite', html).textContent = "Invalid Target";
+			_qs('cite', html).textContent = "Ongeldig doel";
 			path.focus();
 			return false;
 		}
@@ -1231,14 +1231,14 @@ async function createLink(entry, blank) {
 			toast(`Created symlink ${name} → ${target}`);
 			return true;
 		} catch (err) {
-			_qs('cite', html).textContent = `Failed: ${err.message}`;
+			_qs('cite', html).textContent = `Mislukt: ${err.message}`;
 			return false;
 		}
 	};
 	
-	popup(_ce('p',0,0,[_ce('p',0,{innerHTML: 'Link name:<br>'},input),_ce('p',0,{innerHTML: 'Target path (absolute or relative to this folder):<br>'},path)]), "Create Link", {buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Create", key: "Enter", def: 1, click: create}
+	popup(_ce('p',0,0,[_ce('p',0,{innerHTML: 'Naam van koppeling:<br>'},input),_ce('p',0,{innerHTML: 'Doelpad (absoluut of relatief aan deze map):<br>'},path)]), "Koppeling maken", {buttons: [
+		{text: "Annuleren", key: "Escape"},
+		{text: "Maken", key: "Enter", def: 1, click: create}
 	]});
 	
 	input.focus();
@@ -1257,18 +1257,18 @@ async function createZip(entry) {
 		i = displayPath(entry.path);
 	}
 	
-	toast("Creating zip for " + i + "...");
+	toast("Zipbestand maken voor " + i + "...");
 	const d = await apiPost("zip", {paths: p});
 	await loadDir(app.curDir);
-	toast("Created zip " + displayPath(d.path));
+	toast("Zipbestand gemaakt: " + displayPath(d.path));
 }
 
 async function extractZip(entry) {
 	if (!isZipFile(entry)) return;
-	toast("Extracting " + displayPath(entry.path) + "...");
+	toast("Uitpakken van " + displayPath(entry.path) + "...");
 	const data = await apiPost("extract", {path: entry.path});
 	await loadDir(app.curDir);
-	toast("Extracted " + data.extracted + " item(s) from " + entry.name);
+	toast(data.extracted + " item(s) uitgepakt uit " + entry.name);
 }
 
 
@@ -1289,9 +1289,9 @@ async function showProperties(entry) {
 	const bits = [4, 2, 1];
 	const rows = [
 		["Special", "UID", "GID", "Sticky"],
-		["Owner", "R", "W", "X"],
-		["Group", "R", "W", "X"],
-		["Other", "R", "W", "X"]
+		["Eigenaar", "R", "W", "X"],
+		["Groep", "R", "W", "X"],
+		["Overig", "R", "W", "X"]
 	];
 	
 	const getBit = (oct, row, col) => !!(parseInt(oct[row], 10) & bits[col]);
@@ -1357,23 +1357,23 @@ async function showProperties(entry) {
 	});
 	
 	const body = _ce("div", 0, 0, [
-		_ce("p", 0, { textContent: "Path: " + entry.path }),
+		_ce("p", 0, { textContent: "Pad: " + entry.path }),
 		isSymlink ? _ce("p", 0, 0, [
-			_ce("span", 0, { textContent: "Link to:" }),
+			_ce("span", 0, { textContent: "Koppeling naar:" }),
 			targetInput
 		]) : null,
-		_ce("p", 0, { textContent: "Size: " + filesize(entry.size, entry.type) }),
-		_ce("p", 0, { textContent: "Modified: " + new Date(entry.mtime).toLocaleString() }),
+		_ce("p", 0, { textContent: "Grootte: " + filesize(entry.size, entry.type) }),
+		_ce("p", 0, { textContent: "Gewijzigd: " + new Date(entry.mtime).toLocaleString() }),
 		
-		_ce("p", 0, { textContent: "Permissions" }),
+		_ce("p", 0, { textContent: "Machtigingen" }),
 		_ce("div", { style: "display: grid;grid-template-columns: 70px repeat(3, 70px);gap: 8px;align-items: center;margin-top: 8px" }, 0, perm),
 		_ce("div", { style: "display: flex; gap: 12px; margin-top: 12px; align-items: center;" }, 0, [
-			_ce("span", 0, { textContent: "Octal:" }),
+			_ce("span", 0, { textContent: "Octaal:" }),
 			octalInput
 		]),
 		
 		_ce("p", 0, 0, [
-			_ce("label", 0, { innerHTML: "Owner: " }, iowner),
+			_ce("label", 0, { innerHTML: "Eigenaar: " }, iowner),
 			_ce("label", 0, { innerHTML: "Group: " }, igroup),
 		])
 	]);
@@ -1407,17 +1407,17 @@ async function showProperties(entry) {
 				});
 			}
 			
-			toast("Properties updated");
+			toast("Eigenschappen bijgewerkt");
 			await loadDir(app.curDir);
 			return true;
 		} catch (err) {
-			_qs('cite', html).textContent = `Failed: ${err.message}`;
+			_qs('cite', html).textContent = `Mislukt: ${err.message}`;
 			return false;
 		}
 	};
-	popup(body, "Properties: " + entry.name, {buttons: [
-		{text: "Cancel", key: "Escape"},
-		{text: "Save", key: "Enter", def: 1, click: cc}
+	popup(body, "Eigenschappen: " + entry.name, {buttons: [
+		{text: "Annuleren", key: "Escape"},
+		{text: "Opslaan", key: "Enter", def: 1, click: cc}
 	]});
 }
 
@@ -1439,7 +1439,7 @@ async function targetPick(entry, isCopy = false) {
 		i = displayPath(entry.path);
 	}
 	
-	const action = isCopy ? "Copy" : "Move";
+	const action = isCopy ? "Kopiëren" : "Verplaatsen";
 	
 	folderPick(app.curDir, action+' '+i, action, async (dest) => {
 		if (!dest) return false;
@@ -1463,7 +1463,7 @@ async function folderPick(root,header,button,click) {
 	const box = _ce("div");
 	
 	const pp = popup(box, header, {buttons: [
-		{text: "Cancel", key: "Escape"},
+		{text: "Annuleren", key: "Escape"},
 		{text: button, key: "Enter", def: 1, click: () => click(box.dataset.path)}
 	]});
 	
@@ -1476,11 +1476,11 @@ async function folderPick(root,header,button,click) {
 		
 		box.innerHTML = "";
 		
-		box.appendChild(_ce("div", { class: "muted" }, {textContent: "Choose a folder"}));
+		box.appendChild(_ce("div", { class: "muted" }, {textContent: "Kies een map"}));
 		
 		box.appendChild(_ce("div", { class: "pick-nav" }, null, [
-			_ce("button", null, {textContent: "Root", onclick: () => render("/")}),
-			_ce("button", null, {textContent: "Up", onclick: () => render(getparent(path))}),
+			_ce("button", null, {textContent: "Hoofdmap", onclick: () => render("/")}),
+			_ce("button", null, {textContent: "Omhoog", onclick: () => render(getparent(path))}),
 			_ce("span", { class: "pick-path" }, {textContent: path})
 		]));
 		
@@ -1497,7 +1497,7 @@ async function folderPick(root,header,button,click) {
 			});
 		} else {
 			list.appendChild(_ce("div", { class: "muted" }, {
-				textContent: "No folders here"
+				textContent: "Hier staan geen mappen"
 			}));
 		}
 		
@@ -1558,22 +1558,22 @@ function buildMenu(x, y, m, entry, callback) {
 function showFavMenu(x, y, e, row) {
 	if (row) row.classList.add("rclick");
 	const m = [
-		["favadd", "Add to Favorites", 'ico-star'],
-		["favrem", "Remove Favorites", 'ico-nostar'],
-		["folder", "Open Containing Folder", 'ico-ofolder'],
+		["favadd", "Toevoegen aan favorieten", 'ico-star'],
+		["favrem", "Verwijderen uit favorieten", 'ico-nostar'],
+		["folder", "Bovenliggende map openen", 'ico-ofolder'],
 	];
 
 	if (e.type === "dir") {
-		m.push(["open", "Open", 'ico-check']);
+		m.push(["open", "Openen", 'ico-check']);
 	}
 	if (e.type === "file") {
 		m.push(
-			["edit", "Edit", 'ico-text'],
-			["download", "Download", 'ico-download']
+			["edit", "Bewerken", 'ico-text'],
+			["download", "Downloaden", 'ico-download']
 		);
 	}
 	m.push(
-		['chmod', 'Properties', 'ico-info']
+		['chmod', 'Eigenschappen', 'ico-info']
 	);
 	buildMenu(x, y, m, e, (a) => {
 		const c = menuact[a];
@@ -1594,38 +1594,38 @@ function showContextMenu(x, y, e, row) {
 	if(sels.length){
 		m.push(
 			['x', sels.length + ' Items', 'ico-menu ok'],
-			['zip', 'Create Zip', 'ico-zip'],
-			['copy', 'Copy to...', 'ico-copy'],
-			['move', 'Move to...', 'ico-move'],
-			['delete', 'Delete', 'ico-delete danger'],
+			['zip', 'Zipbestand maken', 'ico-zip'],
+			['copy', 'Kopiëren naar…', 'ico-copy'],
+			['move', 'Verplaatsen naar…', 'ico-move'],
+			['delete', 'Verwijderen', 'ico-delete danger'],
 		);
 	}else{
 		m.push(
-			["favadd", "Add to Favorites", 'ico-star'],
-			["favrem", "Remove Favorites", 'ico-nostar'],
+			["favadd", "Toevoegen aan favorieten", 'ico-star'],
+			["favrem", "Verwijderen uit favorieten", 'ico-nostar'],
 		);
 		if (e.type === "dir") {
 			m.push(
-				["open", "Open", 'ico-check'],
-				["zip", "Create Zip", 'ico-zip']
+				["open", "Openen", 'ico-check'],
+				["zip", "Zipbestand maken", 'ico-zip']
 			);
 		}
 		if (e.type === "file") {
 			m.push(
-				["edit", "Edit", 'ico-text'],
-				["download", "Download", 'ico-download']
+				["edit", "Bewerken", 'ico-text'],
+				["download", "Downloaden", 'ico-download']
 			);
 			if (isZipFile(e)) {
-				m.push(["extract", "Extract Here", 'ico-zip']);
+				m.push(["extract", "Hier uitpakken", 'ico-zip']);
 			}
 		}
 		m.push(
-			['copy', 'Copy to...', 'ico-copy'],
-			['move', 'Move to...', 'ico-move'],
-			['createlink', 'Create Link', 'ico-link'],
-			['rename', 'Rename', 'ico-rename'],
-			['delete', 'Delete', 'ico-delete danger'],
-			['chmod', 'Properties', 'ico-info']
+			['copy', 'Kopiëren naar…', 'ico-copy'],
+			['move', 'Verplaatsen naar…', 'ico-move'],
+			['createlink', 'Koppeling maken', 'ico-link'],
+			['rename', 'Naam wijzigen', 'ico-rename'],
+			['delete', 'Verwijderen', 'ico-delete danger'],
+			['chmod', 'Eigenschappen', 'ico-info']
 		);
 	}
 	buildMenu(x, y, m, sels.length? null : e, (a) => {
@@ -1640,10 +1640,10 @@ function showContextMenu(x, y, e, row) {
 
 function dirContext(x, y) {
 	const m = [
-		['refresh', 'Refresh', 'ico-refresh'],
-		['newfile', 'New File', 'ico-newfile'],
-		['mkdir', 'New Folder', 'ico-newdir'],
-		['newlink', 'New Link', 'ico-link'],
+		['refresh', 'Vernieuwen', 'ico-refresh'],
+		['newfile', 'Nieuw bestand', 'ico-newfile'],
+		['mkdir', 'Nieuwe map', 'ico-newdir'],
+		['newlink', 'Nieuwe koppeling', 'ico-link'],
 	];
 	buildMenu(x, y, m, null, (a) => {
 		const c = menuact[a];
@@ -1716,7 +1716,7 @@ function favList(swt) {
 	const table = _ce("table", {class: 'exp'}, 0, [
 		_ce("thead", 0, 0, [
 			_ce("tr", {"data-sel": 0}, 0, [
-				_ce("th", 0, { innerHTML: "Name"})
+				_ce("th", 0, { innerHTML: "Naam"})
 			])
 		]),
 		tbody
@@ -1899,7 +1899,7 @@ async function uploadui(hide){
 	const upThumb = (file, rel) => {
 		rel = rel || file.webkitRelativePath || file.name;
 		const pg = _ce('nav');
-		const b = _ce('button',{'class':'uploadclose',title: "Close"},0,_ce('i',{'class':'ico-x'}));
+		const b = _ce('button',{'class':'uploadclose',title: "Sluiten"},0,_ce('i',{'class':'ico-x'}));
 		const li = _ce('li',0,0,[
 			_ce('div',0,0,[b,_tn(rel)]),
 			pg,
@@ -1925,9 +1925,9 @@ async function uploadui(hide){
 			up.List = failed;
 			up.lmsg = '';
 			if(up.cancel){
-				toast('Upload aborted!',{timeout: 0,close: 1, theme:'red'});
+				toast('Upload afgebroken!',{timeout: 0,close: 1, theme:'red'});
 			}else{
-				toast('All uploads completed!',{timeout: 5,theme:'black'});
+				toast('Alle bestanden zijn geüpload!',{timeout: 5,theme:'black'});
 			}
 			if(up.Toast){up.Toast.dismiss();}
 			loadDir(up.dir);
@@ -1971,10 +1971,10 @@ async function uploadui(hide){
 					fobj.cl.remove();
 					fobj.li.style.opacity = '0.4';
 				}else{
-					toast((res && res.msg) || 'Upload failed', {theme:'red', timeout:30, close:1});
+					toast((res && res.msg) || 'Upload mislukt', {theme:'red', timeout:30, close:1});
 				}
 			}else{
-				toast('Error ' + xhr.status, {theme:'red', timeout:0, close:1});
+				toast('Fout ' + xhr.status, {theme:'red', timeout:0, close:1});
 			}
 			
 			if(!ok){failed.push(fobj);}
@@ -1985,7 +1985,7 @@ async function uploadui(hide){
 		};
 		
 		xhr.onerror = async ()=>{
-			toast('Error uploading '+file.name,{theme:'red',timeout:10,close:1});
+			toast('Fout bij uploaden van '+file.name,{theme:'red',timeout:10,close:1});
 			failed.push(fobj);
 			up.List.shift();
 			upBar(fobj.el,0);
@@ -2007,9 +2007,9 @@ async function uploadui(hide){
 			h.classList.add('drag');
 		}
 		},[
-		_ce('p',0,{textContent: 'Drag and drop folder/files here'}),
-			_ce('p',0,{textContent: 'Path: '},_ce('button',{style: 'padding:5px'},{textContent: up.dir, onclick:(e)=>{
-			folderPick(up.dir, "Upload path", "Select", (n)=>{
+		_ce('p',0,{textContent: 'Sleep mappen of bestanden hierheen'}),
+			_ce('p',0,{textContent: 'Pad: '},_ce('button',{style: 'padding:5px'},{textContent: up.dir, onclick:(e)=>{
+			folderPick(up.dir, "Uploadpad", "Selecteren", (n)=>{
 				up.dir = n;
 				e.target.textContent = n;
 				return true;
@@ -2018,12 +2018,12 @@ async function uploadui(hide){
 		_ce('p',0,0,[
 			_ce('p',0,0,[
 				_ce('input',{multiple: '', type: 'file', id: 'uploadinput', style: 'display:none'},{onchange: (e) => {add(e.target.files,1);}}),
-				_ce('label',{'class':'btn', 'for': 'uploadinput'},{textContent: 'Select Files'}),
+				_ce('label',{'class':'btn', 'for': 'uploadinput'},{textContent: 'Bestanden selecteren'}),
 				_ce('input',{multiple: '', webkitdirectory:'', type: 'file', id: 'uploadfolder', style: 'display:none'},{onchange: (e) => {add(e.target.files,1);}}),
-				_ce('label',{'class':'btn', 'for': 'uploadfolder'},{textContent: 'Select Folder'}),
-				_ce('span',{'class':'btn default'},{textContent: 'Upload Now', onclick: () => {
+				_ce('label',{'class':'btn', 'for': 'uploadfolder'},{textContent: 'Map selecteren'}),
+				_ce('span',{'class':'btn default'},{textContent: 'Nu uploaden', onclick: () => {
 					if(up.List.length === 0){
-						toast('No files selected',{theme:'red'});
+						toast('Geen bestanden geselecteerd',{theme:'red'});
 						return;
 					}
 					up.cancel=0;
@@ -2046,14 +2046,14 @@ async function MyConfig(save){
 	if(d.opt){
 		if(load){opt = d.opt;}
 	}else{
-		toast('Error Updating Config',{theme:'red'});
+		toast('Fout bij bijwerken van de configuratie',{theme:'red'});
 	}
 }
 
 async function init() {
 	app.token = await getToken();
 	if (!app.token) {
-		toast("Could not find Home Assistant access token", {theme: 'red'});
+		toast("Home Assistant-toegangstoken niet gevonden", {theme: 'red'});
 		return;
 	}
 	await getEntities();
@@ -2062,30 +2062,30 @@ async function init() {
 	checkTheme(0);
 	[
 		_ce('div',{class:'group', id: 'toolbar_files'},0,[
-			_ce('button',{title:'Refresh', class: 'ico-refresh'},{onclick: () => {loadDir(app.curDir);}}),
-			_ce('button',{title:'Select', class: 'ico-tickbox'},{onclick:(e)=>{
+			_ce('button',{title:'Vernieuwen', class: 'ico-refresh'},{onclick: () => {loadDir(app.curDir);}}),
+			_ce('button',{title:'Selecteren', class: 'ico-tickbox'},{onclick:(e)=>{
 				e.target.classList.toggle('primary',(app.multi = !app.multi));
 				buildList();
 			}}),
-			_ce('button',{title:'Upload', class: 'ico-upload'},{onclick: ()=>{uploadui();}}),
-			_ce('button',{title:'New File', class: 'ico-newfile'},{onclick: ()=>{createNewFile();}}),
-			_ce('button',{title:'New Folder', class: 'ico-newdir'},{onclick: ()=>{createFolder();}}),
+			_ce('button',{title:'Uploaden', class: 'ico-upload'},{onclick: ()=>{uploadui();}}),
+			_ce('button',{title:'Nieuw bestand', class: 'ico-newfile'},{onclick: ()=>{createNewFile();}}),
+			_ce('button',{title:'Nieuwe map', class: 'ico-newdir'},{onclick: ()=>{createFolder();}}),
 			_ce('button', { title: 'Terminal', class: 'ico-cmd' }, {onclick: () => terminal(app.curDir)}),
 		]),
 		_ce('div',{class:'group', id: 'toolbar_edit'},0,[
-			_ce('button',{title: "Save", class:"ico-save"}, {onclick: ()=>{saveTextFile();}}),
-			_ce('button',{id: "draftButton", title: "Restore Draft", class:"ico-restore"}, {onclick: (e)=>{
+			_ce('button',{title: "Opslaan", class:"ico-save"}, {onclick: ()=>{saveTextFile();}}),
+			_ce('button',{id: "draftButton", title: "Concept herstellen", class:"ico-restore"}, {onclick: (e)=>{
 				const c = tabs.x[tabs.open].draft;
 				if(c !== null){
 					edit.cm.dispatch({ changes: { from: 0, to: edit.cm.state.doc.length, insert: c } });
 					e.target.classList.add('hide');
 					tabs.x[tabs.open].draft = null;
-					toast("Restored");
+					toast("Hersteld");
 				}
 			}}),
-			_ce('button',{title: "Undo", class:"ico-undo"}, {onclick: ()=>{CM.undo(edit.cm);}}),
-			_ce('button',{title: "Redo", class:"ico-redo"}, {onclick: ()=>{CM.redo(edit.cm);}}),
-			_ce('button',{title: "Find in file", class:"ico-search"}, {onclick: ()=>{
+			_ce('button',{title: "Ongedaan maken", class:"ico-undo"}, {onclick: ()=>{CM.undo(edit.cm);}}),
+			_ce('button',{title: "Opnieuw", class:"ico-redo"}, {onclick: ()=>{CM.redo(edit.cm);}}),
+			_ce('button',{title: "Zoeken in bestand", class:"ico-search"}, {onclick: ()=>{
 				app.find = !app.find;
 				if(app.find){
 					CM.openSearchPanel(edit.cm);
@@ -2102,12 +2102,12 @@ async function init() {
 					['auto', 'text', ...Object.keys(edit.ext).sort()].map(v => _ce("option", { value: v }, { textContent: v }))
 				)
 			),
-			_ce('button',{id: "valid", title: "Validate", class:"ico-check"}, {onclick: ()=>{validate();}}),
-			_ce('button',{id: "wrapButton", title: "WordWrap", class:"ico-wrap"}, {onclick: ()=>{wordWrap();}}),
-			_ce('button',{id: "bulbButton", title: "Auto Complete", class:"ico-flash"}, {onclick: ()=>{autoComp();}}),
-			_ce('button',{id: "spaceButton", title: "Show Spaces", class:"ico-space"}, {onclick: ()=>{spaces();}}),
-			_ce('button',{title: "Font -", class:"ico-fontsml"}, {onclick: ()=>{txtSize(-5);}}),
-			_ce('button',{title: "Font +", class:"ico-fontbig"}, {onclick: ()=>{txtSize(5);}}),
+			_ce('button',{id: "valid", title: "Valideren", class:"ico-check"}, {onclick: ()=>{validate();}}),
+			_ce('button',{id: "wrapButton", title: "Regelafbreking", class:"ico-wrap"}, {onclick: ()=>{wordWrap();}}),
+			_ce('button',{id: "bulbButton", title: "Automatisch aanvullen", class:"ico-flash"}, {onclick: ()=>{autoComp();}}),
+			_ce('button',{id: "spaceButton", title: "Spaties tonen", class:"ico-space"}, {onclick: ()=>{spaces();}}),
+			_ce('button',{title: "Lettertype verkleinen", class:"ico-fontsml"}, {onclick: ()=>{txtSize(-5);}}),
+			_ce('button',{title: "Lettertype vergroten", class:"ico-fontbig"}, {onclick: ()=>{txtSize(5);}}),
 		]),
 	].forEach(b => {_qs('#main .toolbar').appendChild(b);});
 	wordWrap(1);
@@ -2115,11 +2115,11 @@ async function init() {
 	spaces(1);
 	_qs('#sidebar .toolbar').appendChild(
 		_ce('div',{class:'group',style: "flex:1"},0,[
-			_ce('button',{title:'Upload', class: 'ico-upload'},{onclick: ()=>{uploadui();}}),
+			_ce('button',{title:'Uploaden', class: 'ico-upload'},{onclick: ()=>{uploadui();}}),
 			_ce('button', { title: 'Terminal', class: 'ico-cmd' }, {onclick: () => terminal(app.curDir)}),
-			_ce('button',{title:'Color Mode', class: 'ico-'+theme, id: 'theme'},{onclick: colorMode}),
+			_ce('button',{title:'Kleurmodus', class: 'ico-'+theme, id: 'theme'},{onclick: colorMode}),
 			_ce('span',{style: "flex:1"}),
-			_ce('button',{title:'Close', class: 'ico-x'},{onclick: _=>{sidebar(0);}}),
+			_ce('button',{title:'Sluiten', class: 'ico-x'},{onclick: _=>{sidebar(0);}}),
 		])
 	
 	);
