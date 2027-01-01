@@ -1,7 +1,7 @@
 (function () {
 "use strict";
 
-console.log("File Shell 1.2.1");
+console.log("File Shell 1.2.2");
 const _id = (id) => document.getElementById(id);
 const _qsa = (q, el) => Array.from((el || document).querySelectorAll(q));
 const _qs = (q, el) => (el || document).querySelector(q);
@@ -855,6 +855,54 @@ async function loadDir(path) {
 }
 
 
+function longPress(el) {
+	let timer, start, fired = false;
+	const cancel = () => {clearTimeout(timer); timer = 0;};
+	el.addEventListener('touchstart', (ev) => {
+		cancel();
+		fired = false;
+		if (ev.touches.length !== 1) {return;}
+		const target = ev.target;
+		start = ev.touches[0];
+		timer = setTimeout(() => {
+			target.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: start.clientX, clientY: start.clientY}));
+		}, 500);
+	}, {passive: true});
+	el.addEventListener('touchmove', (ev) => {
+		const t = ev.touches[0];
+
+		if (timer && Math.hypot(t.clientX - start.clientX, t.clientY - start.clientY) > 10) {cancel();}
+	}, {passive: true});
+	el.addEventListener('touchend', (ev) => {
+		cancel();
+
+		if (fired && ev.cancelable) {ev.preventDefault();}
+	}, {passive: false});
+	el.addEventListener('touchcancel', cancel);
+	el.addEventListener('contextmenu', (ev) => {
+		if (fired && ev.isTrusted) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			return;
+		}
+		if (start) {fired = true; cancel();}
+	}, true);
+	
+	['touchend', 'touchcancel'].forEach(n => el.addEventListener(n, () => {start = null; fired = false;}));
+}
+
+function dotsCell(show, e, row) {
+	return _ce('td', {class: 'dots'}, {onclick: (q) => {
+		q.stopPropagation();
+		const open = row().classList.contains('rclick');
+		hideMenu();
+		if (open) {return;}
+		const r = q.currentTarget.getBoundingClientRect();
+		show(r.left, r.bottom, e, row());
+	}}, _ce('button', {type: 'button', class: 'ico-dots', title: 'Actions', 'aria-label': 'Actions for ' + e.name}));
+}
+
+
 function buildList() {
 	els.files.innerHTML = "";
 	const entries = app.entries;
@@ -912,6 +960,7 @@ function buildList() {
 					_ce('strong', 0, {textContent: ".."})
 				]),
 				_ce("td"),
+				_ce("td"),
 				_ce("td")
 			])
 		);
@@ -955,7 +1004,8 @@ function buildList() {
 				_ce('span',0,{textContent: e.name})
 			]),
 			_ce("td", {class:'right'}, { textContent: filesize(e.size, e.type) }),
-			_ce("td", 0, { textContent: dt })
+			_ce("td", 0, { textContent: dt }),
+			dotsCell(showContextMenu, e, () => row)
 		]);
 		
 		tbody.appendChild(row);
@@ -973,7 +1023,8 @@ function buildList() {
 				} }) : null ),
 				_ce("th", 0, { innerHTML: "Name" + adtx("name"), onclick: () => clsort("name") }),
 				_ce("th", {class:'right'}, { innerHTML: "Size" + adtx("size"), onclick: () => clsort("size") }),
-				_ce("th", 0, { innerHTML: "Date" + adtx("date"), onclick: () => clsort("date") })
+				_ce("th", 0, { innerHTML: "Date" + adtx("date"), onclick: () => clsort("date") }),
+				_ce("th", {class:'dots'})
 			])
 		]),
 		tbody
@@ -1710,13 +1761,15 @@ function favList(swt) {
 				_ce('i',{class:'ico-'+iconFor(e)}),
 				_ce('span',0,{textContent: e.path})
 			]),
+			dotsCell(showFavMenu, e, () => row)
 		]);
 		tbody.appendChild(row);
 	}
 	const table = _ce("table", {class: 'exp'}, 0, [
 		_ce("thead", 0, 0, [
 			_ce("tr", {"data-sel": 0}, 0, [
-				_ce("th", 0, { innerHTML: "Name"})
+				_ce("th", 0, { innerHTML: "Name"}),
+				_ce("th", {class:'dots'})
 			])
 		]),
 		tbody
@@ -2145,6 +2198,8 @@ async function init() {
 		e.preventDefault();
 		dirContext(e.clientX, e.clientY);
 	});
+	
+	[els.files, els.favs, els.tree].forEach(longPress);
 	
 	favList(0);
 	buildTabs();
